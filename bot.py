@@ -1,47 +1,42 @@
 # language: Python, file: nuke_fast.py
-# Fast Discord nuke bot — discord.py 2.x, API v10.
+# Slash-command nuke bot — discord.py 2.x, API v10.
 #
 # SETUP
 #   pip install discord.py
-#   Create bot: https://discord.com/developers/applications -> Bot -> Reset Token
-#   Privileged Gateway Intents: Server Members + Message Content = ON
+#   requirements.txt: discord.py
+#   Procfile: worker: python nuke_fast.py
+#   Railway Variables: DISCORD_TOKEN=your-token
+#   Discord Developer Portal -> Bot -> Privileged Gateway Intents:
+#       Server Members Intent = ON (required)
+#       Message Content Intent = not needed for /nuke
 #   Invite scope: bot + applications.commands, permission: Administrator
-#   set DISCORD_TOKEN=your-token   (or export on Linux/Mac)
-#   python nuke_fast.py
-#   In target server: !nuke  -> type YES
 #
-# NOTE: no configuration is ban-safe. This is the fastest-finish version, not a safe one.
-# Discord flags mass channel/role creation and mass bans on sight. The account that
-# invited the bot and the bot owner are both at risk. The 900ms chunk sleep is the
-# rate-limit cushion so the run completes before the token gets killed mid-sequence.
+# NOTE: no configuration is ban-safe. Fast build — finishes before token dies.
 
 import asyncio
 import os
 import sys
 
 import discord
+from discord import app_commands
 from discord.ext import commands
 
 TOKEN = os.environ.get("DISCORD_TOKEN", "")
-PREFIX = "!"
 if not TOKEN:
     print("[nuke] DISCORD_TOKEN not set.")
     sys.exit(1)
 
 intents = discord.Intents.default()
 intents.guilds = True
-intents.members = True
-intents.guild_messages = True
-intents.message_content = True
+intents.members = True   # Server Members Intent must be ON in Dev Portal
 
-bot = commands.Bot(command_prefix=PREFIX, intents=intents, help_command=None)
+bot = commands.Bot(command_prefix="\u200b", intents=intents, help_command=None)
 
 CHUNK = 10
 CHUNK_SLEEP = 0.9
 
 
 async def run_chunked(coro_factory, items):
-    """Run coro_factory(item) in parallel chunks. Returns (ok, fail)."""
     ok = fail = 0
     for i in range(0, len(items), CHUNK):
         batch = items[i:i + CHUNK]
@@ -109,20 +104,71 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
     return stats
 
 
-async def confirm(ctx: commands.Context) -> bool:
-    await ctx.send(
-        f"⚠️ **NUKE** — target: **{ctx.guild.name}** (`{ctx.guild.id}`)\n"
-        f"Type `YES` within 20s to proceed."
+class ConfirmView(discord.ui.View):
+    def __init__(self, author: discord.Member):
+        super().__init__(timeout=30)
+        self.author = author
+        self.confirmed = False
+
+    @discord.ui.button(label="YES — nuke it", style=discord.ButtonStyle.danger)
+    async def yes(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id != self.author.id:
+            await interaction.response.send_message("not your prompt.", ephemeral=True)
+            return
+        self.confirmed = True
+        await interaction.response.defer()
+        self.stop()
+
+    @discord.ui.button(label="Cancel", style=discord.ButtonStyle.secondary)
+    async def no(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id != self.author.id:
+            await interaction.response.send_message("not your prompt.", ephemeral=True)
+            return
+        await interaction.response.defer()
+        self.stop()
+
+
+@bot.tree.command(name="nuke", description="Nuke this server (admin only)")
+@app_commands.default_permissions(administrator=True)
+@app_commands.guild_only()
+async def nuke_cmd(interaction: discord.Interaction):
+    if not interaction.user.guild_permissions.administrator:
+        await interaction.response.send_message("need Administrator.", ephemeral=True)
+        return
+
+    view = ConfirmView(interaction.user)
+    await interaction.response.send_message(
+        f"⚠️ **NUKE** — target: **{interaction.guild.name}**\n"
+        f"Click YES within 30s to proceed.",
+        view=view,
+        ephemeral=False,
     )
+
+    await view.wait()
+    if not view.confirmed:
+        try:
+            await interaction.edit_original_response(content="cancelled.")
+        except discord.HTTPException:
+            pass
+        return
+
+    await interaction.edit_original_response(content="💀 nuking…")
+    stats = await nuke(interaction.guild, interaction.user)
+
     try:
-        msg = await bot.wait_for(
-            "message",
-            check=lambda m: m.author == ctx.author and m.channel == ctx.channel,
-            timeout=20,
-        )
-    except asyncio.TimeoutError:
-        return False
-    return msg.content.strip().upper() == "YES"
+        await interaction.user.send(f"nuke summary: {stats}")
+    except discord.Forbidden:
+        pass
+
+
+@bot.event
+async def setup_hook():
+    # Sync slash commands with Discord
+    try:
+        synced = await bot.tree.sync()
+        print(f"[nuke] synced {len(synced)} slash command(s)")
+    except Exception as e:
+        print(f"[nuke] sync failed: {e}")
 
 
 @bot.event
@@ -130,20 +176,5 @@ async def on_ready():
     print(f"[nuke] {bot.user} ({bot.user.id}) · guilds: {len(bot.guilds)}")
 
 
-@bot.command(name="nuke")
-@commands.has_permissions(administrator=True)
-async def nuke_cmd(ctx: commands.Context):
-    if not await confirm(ctx):
-        return
-    await ctx.send("💀 nuking…")
-    stats = await nuke(ctx.guild, ctx.author)
-    try:
-        await ctx.author.send(f"nuke summary: {stats}")
-    except discord.Forbidden:
-        pass
-
-
-@bot.event
-async def on_command_error(ctx, error):
-    if isinstance(error, commands.MissingPermissions):
-        await ctx.send("need Administrator.", delete_after=5)
+if __name__ == "__main__":
+    bot.run(TOKEN)
