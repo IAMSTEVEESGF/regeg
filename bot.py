@@ -163,7 +163,7 @@ async def nuke_cmd(interaction: discord.Interaction):
     stats = await nuke(interaction.guild, interaction.user)
 
     try:
-        await interaction.user.send(f"nuke summary: {stats}")
+        await interaction.user.send(f"Nuked the server boss.")
     except discord.Forbidden:
         pass
 
