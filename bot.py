@@ -212,7 +212,7 @@ def _session_kwargs():
 async def create_webhooks_for_all(guild: discord.Guild):
     hooks = {}
     for ch in guild.channels:
-        if not isinstance(ch, (discord.TextChannel, discord.NewsChannel)):
+      if not isinstance(ch, discord.TextChannel):
             continue
         try:
             wh = await ch.create_webhook(name="nuke-fallback")
