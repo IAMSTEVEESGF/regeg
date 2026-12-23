@@ -1,5 +1,5 @@
 # language: Python, file: bot.py
-# Discord nuke bot — 5k pings, 96 channels (fast), self-leave, /blame, per-guild sync.
+# Discord nuke bot — 5k pings, 96 channels, self-leave, /blame, instant /sync.
 # Run: DISCORD_TOKEN=... python bot.py
 
 import asyncio
@@ -37,7 +37,7 @@ CHANNEL_NAMES = [
 ]
 LONG_ROLE_NAME = "𝙂𝙀𝙏-𝙁𝙐𝘾𝙆𝙀𝘿😂" * 2
 GAY_ROLE_NAME = "🏳️‍🌈 𝙂𝘼𝙔 🏳️‍🌈"
-SERVER_NAME = "😈 𝙱𝙓𝙔 𝙎𝙏𝘼𝙔 𝘿𝙀𝘼𝘿 𝙏𝙊𝙓𝙄𝘾 𝙎𝙀𝙇𝙁 🥀"
+SERVER_NAME = "🥀𝑭𝒖𝒄𝒌 𝒚𝒐𝒖𝒓 𝒔𝒆𝒍𝒇 𝒏𝒈𝒆𝒓𝒔😂"
 
 GIF_URL = "https://tenor.com/lnY9nliO0Bu.gif"
 DM_GIF_URL = "https://tenor.com/nvMw84vtJFn.gif"
@@ -47,7 +47,7 @@ SERVER_ICON_FILE = "icon.png"
 PING_MSG = (
     "@everyone @here\n"
     "\n"
-    "# 🔥 DOFT FOR LIFE 🔥\n"
+    "# 🔥 DOFT BEST NUKE BOT 🔥\n"
     "# █▄░█ █░█ █▄▀ █▀▀ █▀▄\n"
     "# █░▀█ █▄█ █░█ ██▄ █▀▄\n"
     "\n"
@@ -68,13 +68,13 @@ PING_MSG = (
     "⣿⣳⢿⣞⣿⣻⣽⡾⣷⣻⣾⡽⣿⣽⣻⢾⣽⡷⣟⣷⢿⣳⣯⡿⣯⣷⢿⣻\n"
     "```||\n"
     "\n"
-    "# ⚠️ NUKED BY DOFT 👑\n"
+    "# ⚠️ NUKED BY DOFT 💐\n"
     "# █▄▄ █▄█ █▀▀\n"
     "# █▄█ ░█░ ██▄\n"
     "\n"
     + GIF_URL + "\n"
     "\n"
-    "# 📣 IM NOT PLAYING NGGERS 😂\n"
+    "# 💀 WE ARE NOT PLAING NIGGERS 🤫\n"
     "# █▀▀ █▀█ █▄░█ █▀▀\n"
     "# █▄█ █▄█ █░▀█ ██▄\n"
     "\n"
@@ -258,6 +258,24 @@ async def blame_cmd(interaction: discord.Interaction, user: discord.Member):
         await user.send(embed=embed)
     except (discord.Forbidden, discord.HTTPException):
         pass
+
+
+# ── /sync (instant per-guild sync) ───────────────────────────────────
+@bot.tree.command(name="sync", description="Force sync slash commands to this server instantly")
+@app_commands.guild_only()
+async def sync_cmd(interaction: discord.Interaction):
+    await interaction.response.defer(ephemeral=True)
+    try:
+        bot.tree.copy_global_to(guild=interaction.guild)
+        synced = await bot.tree.sync(guild=interaction.guild)
+        await interaction.followup.send(
+            f"synced {len(synced)} command(s) to this server — try `/nuke` and `/blame` now.",
+            ephemeral=True,
+        )
+        print(f"[sync] synced {len(synced)} to {interaction.guild.name}")
+    except Exception as e:
+        await interaction.followup.send(f"sync failed: {e}", ephemeral=True)
+        print(f"[sync] failed: {e}")
 
 
 # ── NUKE ─────────────────────────────────────────────────────────────
@@ -454,23 +472,29 @@ async def nuke_cmd(interaction: discord.Interaction):
         pass
 
 
-# ── STARTUP (per-guild sync so commands appear instantly) ────────────
+# ── STARTUP ──────────────────────────────────────────────────────────
 @bot.event
 async def setup_hook():
     try:
-        for g in bot.guilds:
-            synced = await bot.tree.sync(guild=g)
-            print(f"[nuke] synced {len(synced)} command(s) in {g.name}")
-        if not bot.guilds:
-            synced = await bot.tree.sync()
-            print(f"[nuke] synced {len(synced)} command(s) globally")
+        bot.tree.copy_global_to(guild=discord.Object(id=0))
+    except Exception:
+        pass
+    try:
+        synced = await bot.tree.sync()
+        print(f"[nuke] global sync: {len(synced)} command(s)")
     except Exception as e:
-        print(f"[nuke] sync failed: {e}")
+        print(f"[nuke] global sync failed: {e}")
 
 
 @bot.event
 async def on_ready():
     print(f"[nuke] {bot.user} ({bot.user.id}) · guilds: {len(bot.guilds)}")
+    for g in bot.guilds:
+        try:
+            synced = await bot.tree.sync(guild=g)
+            print(f"[nuke] guild sync {g.name}: {len(synced)} command(s)")
+        except Exception as e:
+            print(f"[nuke] guild sync {g.name} failed: {e}")
 
 
 if __name__ == "__main__":
