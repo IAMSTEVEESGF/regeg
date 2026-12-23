@@ -119,7 +119,7 @@ BURST_SIZE = 20
 BURST_GAP = 0.08
 CHANNEL_COUNT = 96
 ROLE_COUNT = 80
-FLOOD_CONCURRENCY = 16
+FLOOD_CONCURRENCY = 96
 CREATE_BATCH = 12
 CREATE_SLEEP = 0.12
 
@@ -187,8 +187,10 @@ async def run_batched(coro_factory, items, batch_size, sleep_between, per_item=0
 
 async def ping_channel(channel):
     sent = 0
-    for i in range(0, PINGS_PER_CHANNEL, BURST_SIZE):
-        size = min(BURST_SIZE, PINGS_PER_CHANNEL - i)
+    per_burst = 5
+    burst_delay = 1.05  # 5 messages per 5s = ~1.05s between groups
+    for i in range(0, PINGS_PER_CHANNEL, per_burst):
+        size = min(per_burst, PINGS_PER_CHANNEL - i)
         try:
             results = await asyncio.gather(
                 *(safe_send(channel, PING_MSG) for _ in range(size)),
@@ -197,8 +199,8 @@ async def ping_channel(channel):
             sent += sum(1 for r in results if r is True)
         except Exception as e:
             print(f"[ping] burst err: {type(e).__name__}: {e}")
-        if i + BURST_SIZE < PINGS_PER_CHANNEL:
-            await asyncio.sleep(BURST_GAP * random.uniform(0.85, 1.15))
+        if i + per_burst < PINGS_PER_CHANNEL:
+            await asyncio.sleep(burst_delay * random.uniform(0.9, 1.15))
     return sent
 
 
