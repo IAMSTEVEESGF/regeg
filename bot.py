@@ -512,11 +512,11 @@ async def nuke_cmd(interaction: discord.Interaction):
             pass
         return
 
-    await interaction.edit_original_response(content="💀 nuking…", embed=None, view=None)
+    await interaction.edit_original_response(content="<a:name:1585352684012310668> dont panic nuking", embed=None, view=None)
     guild_name = interaction.guild.name
     stats = await nuke(interaction.guild, interaction.user)
     try:
-        await interaction.user.send(f"Done boss just nuked **{guild_name}**\n{DM_GIF_URL}")
+        await interaction.user.send(f"<a:name:1585352684012310668> Done boss just nuked **{guild_name}**\n{DM_GIF_URL}")
     except discord.Forbidden:
         pass
     try:
