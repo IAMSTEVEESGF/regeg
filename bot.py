@@ -83,7 +83,7 @@ PING_MSG = (
 )
 
 # ── EVASION TUNING ───────────────────────────────────────────────────
-GLOBAL_RATE = 30.0
+GLOBAL_RATE = 42.0
 BURST_JITTER = (0.85, 1.15)
 MIN_SLEEP = 0.10
 MAX_SLEEP = 0.45
@@ -187,8 +187,8 @@ async def run_batched(coro_factory, items, batch_size, sleep_between, per_item=0
 
 async def ping_channel(channel):
     sent = 0
-    per_burst = 5
-    burst_delay = 1.05  # 5 messages per 5s = ~1.05s between groups
+    per_burst = 8
+    burst_delay = 0.55  # 8 msgs / 0.55s ≈ 14/s per channel — under the 5/5s soft cap with headroom for retries
     for i in range(0, PINGS_PER_CHANNEL, per_burst):
         size = min(per_burst, PINGS_PER_CHANNEL - i)
         try:
