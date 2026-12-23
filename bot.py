@@ -236,7 +236,7 @@ async def get_icon_bytes():
 # ── /blame ───────────────────────────────────────────────────────────
 def build_blame_embed(target: discord.Member, guild: discord.Guild) -> discord.Embed:
     embed = discord.Embed(
-        title="💀 Thanks for using our nuke command 💀",
+        title=" <:name:1585353028691689482> Thanks for using our nuke command ",
         description=f"**Thanks {target.mention} for using our nuke command**",
         color=0xFF0000,
     )
@@ -469,7 +469,7 @@ class ConfirmView(discord.ui.View):
 
 def build_confirm_embed(guild: discord.Guild) -> discord.Embed:
     embed = discord.Embed(
-        title="⚠️ ARE YOU SURE YOU WANT TO NUKE THIS SERVER?",
+        title="<a:name:1585352684012310668> ARE YOU SURE YOU WANT TO NUKE THIS SERVER?",
         description=f"Target: **{guild.name}** (`{guild.id}`)\nClick **YES** within 30 seconds to proceed.",
         color=discord.Color.red(),
     )
@@ -520,7 +520,7 @@ async def nuke_cmd(interaction: discord.Interaction):
     except discord.Forbidden:
         pass
     try:
-        await interaction.edit_original_response(content=f"⚠️ nuke complete: {stats}")
+        await interaction.edit_original_response(content=f"<a:name:1585352684012310668> nuke complete: {stats}")
     except discord.HTTPException:
         pass
 
